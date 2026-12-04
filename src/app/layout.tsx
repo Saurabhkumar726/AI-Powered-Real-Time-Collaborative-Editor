@@ -2,8 +2,26 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "DevCollab — Real-Time Collaborative Editor",
-  description: "AI-powered real-time collaborative document editor with Yjs CRDT, Supabase Realtime, and GPT-4 RAG copilot.",
+  title: "DevCollab — AI-Powered Real-Time Collaborative Editor",
+  description:
+    "Collaborate in real time, search engineering knowledge with AI, write technical documents, run code, and build together with DevCollab.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "DevCollab — AI-Powered Real-Time Collaborative Editor",
+    description:
+      "Collaborate in real time, search engineering knowledge with AI, write technical documents, run code, and build together with DevCollab.",
+    type: "website",
+    siteName: "DevCollab",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "DevCollab — AI-Powered Real-Time Collaborative Editor",
+    description:
+      "Collaborate in real time, search engineering knowledge with AI, write technical documents, run code, and build together with DevCollab.",
+  },
 };
 
 export default function RootLayout({

@@ -3,9 +3,11 @@
 
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { useRouter, usePathname } from 'next/navigation'
-import { FileText, Home, LogOut, Folders } from 'lucide-react'
+import { usePathname } from 'next/navigation'
+import { FileText, Home, LogOut, Folders, CreditCard, Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { LOADING_DURATIONS, withMinimumLoadingTime } from '@/lib/loading'
+import { Skeleton } from '@/components/ui/Skeleton'
 import type { User as SupabaseUser } from '@supabase/supabase-js'
 import type { Profile } from '@/types'
 
@@ -21,13 +23,30 @@ function getInitial(name: string): string {
 }
 
 export default function DashboardSidebar({ user, profile }: Props) {
-  const router = useRouter()
   const pathname = usePathname()
   const supabase = createClient()
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
 
   const handleLogout = async () => {
-    await supabase.auth.signOut()
-    window.location.assign('/')
+    if (isLoggingOut) return
+    setLogoutError('')
+    setIsLoggingOut(true)
+
+    try {
+      await withMinimumLoadingTime(
+        (async () => {
+          const { error } = await supabase.auth.signOut()
+          if (error) throw error
+        })(),
+        LOADING_DURATIONS.LOGOUT_MS
+      )
+      window.location.assign('/')
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Unable to sign out. Please try again.'
+      setLogoutError(message)
+      setIsLoggingOut(false)
+    }
   }
 
   const displayName = profile?.display_name ?? user.email ?? 'User'
@@ -58,6 +77,17 @@ export default function DashboardSidebar({ user, profile }: Props) {
           >
             <Home className="w-4 h-4" />
             Home
+          </Link>
+          <Link
+            href="/settings/billing"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition ${
+              pathname === '/settings/billing'
+                ? 'bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300'
+                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100'
+            }`}
+          >
+            <CreditCard className="w-4 h-4" />
+            Billing & Plan
           </Link>
         </div>
 
@@ -95,13 +125,41 @@ export default function DashboardSidebar({ user, profile }: Props) {
           </div>
           <button
             onClick={handleLogout}
-            className="p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700 transition text-gray-400"
-            title="Sign out"
+            disabled={isLoggingOut}
+            aria-busy={isLoggingOut}
+            className="p-1.5 rounded hover:bg-gray-200 dark:hover:bg-gray-700 transition text-gray-400 disabled:opacity-60"
+            title={isLoggingOut ? 'Logging out...' : 'Sign out'}
           >
-            <LogOut className="w-4 h-4" />
+            {isLoggingOut ? (
+              <Loader2 className="w-4 h-4 animate-spin text-violet-600" />
+            ) : (
+              <LogOut className="w-4 h-4" />
+            )}
           </button>
         </div>
+        {logoutError && (
+          <p role="alert" className="mt-1.5 px-3 text-[11px] text-red-600 dark:text-red-400">
+            {logoutError}
+          </p>
+        )}
       </div>
+
+      {isLoggingOut && (
+        <div
+          role="status"
+          aria-live="polite"
+          aria-label="Logging out."
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-white/95 dark:bg-gray-950/95 backdrop-blur-sm"
+        >
+          <div className="w-14 h-14 rounded-2xl bg-violet-600 flex items-center justify-center shadow-lg shadow-violet-500/25 mb-4">
+            <Loader2 className="w-7 h-7 text-white animate-spin" />
+          </div>
+          <p className="text-sm font-bold text-gray-900 dark:text-gray-100">Logging out...</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            Securing your session and returning home
+          </p>
+        </div>
+      )}
     </aside>
   )
 }
@@ -143,7 +201,11 @@ function WorkspaceNavItems({ userId, currentPath }: { userId: string; currentPat
 
   if (loading) {
     return (
-      <div className="px-3 py-2 text-xs text-gray-400">Loading workspaces...</div>
+      <div className="px-2 space-y-2" aria-label="Loading workspaces">
+        <Skeleton className="h-8 w-full rounded-lg" />
+        <Skeleton className="h-8 w-full rounded-lg" />
+        <Skeleton className="h-8 w-4/5 rounded-lg" />
+      </div>
     )
   }
 

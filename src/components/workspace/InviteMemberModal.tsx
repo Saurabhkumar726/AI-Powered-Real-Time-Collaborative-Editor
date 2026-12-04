@@ -68,9 +68,9 @@ export default function InviteMemberModal({ workspaceId }: Props) {
           setIsOpen(true)
           generateInviteLink()
         }}
-        className="flex items-center gap-2 border border-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition"
+        className="flex items-center gap-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white transition shadow-xs"
       >
-        <UserPlus className="w-4 h-4 text-violet-600" />
+        <UserPlus className="w-4 h-4 text-violet-600 dark:text-violet-400" />
         <span>Invite Members</span>
       </button>
     )

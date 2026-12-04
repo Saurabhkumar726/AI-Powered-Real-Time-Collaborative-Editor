@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { LOADING_DURATIONS, withMinimumLoadingTime } from '@/lib/loading'
 import { FileText, Loader2 } from 'lucide-react'
 
 export default function LoginPage() {
@@ -15,22 +16,41 @@ export default function LoginPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (loading) return
     setError('')
     setLoading(true)
 
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) {
-      setError(error.message)
+    try {
+      await withMinimumLoadingTime(
+        (async () => {
+          const { error: signInError } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+          })
+          if (signInError) throw signInError
+        })(),
+        LOADING_DURATIONS.SIGN_IN_MS
+      )
+
+      const params = new URLSearchParams(window.location.search)
+      const redirectTo = params.get('redirect')
+      const safeTarget = redirectTo && redirectTo.startsWith('/') ? redirectTo : '/dashboard'
+      window.location.assign(safeTarget)
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : 'Unable to sign in. Please check your credentials.'
+      setError(message)
       setLoading(false)
-    } else {
-      window.location.assign('/dashboard')
     }
   }
 
   const handleOAuth = async (provider: 'google' | 'github') => {
+    const params = new URLSearchParams(window.location.search)
+    const redirectTo = params.get('redirect')
+    const safeTarget = redirectTo && redirectTo.startsWith('/') ? redirectTo : '/dashboard'
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
-      options: { redirectTo: `${location.origin}/auth/callback?next=/dashboard` },
+      options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(safeTarget)}` },
     })
     if (error) setError(error.message)
   }
@@ -99,7 +119,8 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent"
+                disabled={loading}
+                className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent disabled:opacity-60"
                 placeholder="you@example.com"
               />
             </div>
@@ -110,17 +131,19 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent"
+                disabled={loading}
+                className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent disabled:opacity-60"
                 placeholder="••••••••"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
+              aria-busy={loading}
               className="w-full bg-violet-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-violet-700 disabled:opacity-60 transition flex items-center justify-center gap-2"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-              Sign In
+              <span>{loading ? 'Signing in...' : 'Sign In'}</span>
             </button>
           </form>
 

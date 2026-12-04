@@ -2,11 +2,20 @@
 import { NextResponse } from 'next/server'
 import { openai } from '@ai-sdk/openai'
 import { generateText } from 'ai'
+import { checkAndIncrementAiUsage } from '@/lib/ai/usage'
 
 export const maxDuration = 30
 
 export async function POST(req: Request) {
   try {
+    const usage = await checkAndIncrementAiUsage()
+    if (!usage.allowed) {
+      return NextResponse.json(
+        { error: usage.errorMessage, code: 'AI_LIMIT_REACHED', upgradeUrl: '/pricing' },
+        { status: usage.statusCode || 429 }
+      )
+    }
+
     const { text, targetLanguage } = await req.json()
 
     if (!text || !text.trim()) {

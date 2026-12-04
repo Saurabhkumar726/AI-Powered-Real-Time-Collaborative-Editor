@@ -118,10 +118,11 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
+              aria-busy={loading}
               className="w-full bg-violet-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-violet-700 disabled:opacity-60 transition flex items-center justify-center gap-2"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-              Create Account
+              <span>{loading ? 'Creating account...' : 'Create Account'}</span>
             </button>
           </form>
 

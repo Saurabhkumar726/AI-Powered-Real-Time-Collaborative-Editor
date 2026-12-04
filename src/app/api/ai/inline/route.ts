@@ -1,11 +1,20 @@
 // src/app/api/ai/inline/route.ts
 import { openai } from '@ai-sdk/openai'
 import { streamText } from 'ai'
+import { checkAndIncrementAiUsage } from '@/lib/ai/usage'
 
 export const maxDuration = 30
 
 export async function POST(req: Request) {
   try {
+    const usage = await checkAndIncrementAiUsage()
+    if (!usage.allowed) {
+      return Response.json(
+        { error: usage.errorMessage, code: 'AI_LIMIT_REACHED', upgradeUrl: '/pricing' },
+        { status: usage.statusCode || 429 }
+      )
+    }
+
     const { action, text, customPrompt } = await req.json()
 
     let prompt = ''

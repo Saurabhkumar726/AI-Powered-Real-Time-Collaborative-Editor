@@ -44,8 +44,8 @@ export default async function WorkspacePage({ params }: Props) {
     <div className="p-8 max-w-5xl mx-auto">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{workspace.name}</h1>
-          <p className="text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{workspace.name}</h1>
+          <p className="text-gray-500 dark:text-gray-400 mt-1">
             {members?.length ?? 0} member{members?.length !== 1 ? 's' : ''} · {documents?.length ?? 0} document{documents?.length !== 1 ? 's' : ''}
           </p>
         </div>

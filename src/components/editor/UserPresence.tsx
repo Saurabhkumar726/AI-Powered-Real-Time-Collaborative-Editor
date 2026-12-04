@@ -4,6 +4,7 @@
 import React, { useState } from 'react'
 import type { OnlineUser } from '@/types'
 import { Eye } from 'lucide-react'
+import { SkeletonAvatar } from '@/components/ui/Skeleton'
 
 interface Props {
   users: OnlineUser[]
@@ -31,11 +32,23 @@ export default function UserPresence({ users, onFollowUser }: Props) {
     <div className="flex items-center justify-between px-4 py-2 border-b border-gray-100 dark:border-gray-800 bg-white/50 dark:bg-gray-900/50 backdrop-blur-xs transition-colors">
       <div className="flex items-center gap-1.5">
         <span className="text-xs font-medium text-gray-400 dark:text-gray-500 mr-1.5 flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          Collaborators ({uniqueUsers.length}):
+          <span
+            className={`w-2 h-2 rounded-full ${
+              uniqueUsers.length > 0 ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400 animate-pulse'
+            }`}
+          />
+          {uniqueUsers.length > 0
+            ? `Collaborators (${uniqueUsers.length}):`
+            : 'Connecting...'}
         </span>
         <div className="flex items-center -space-x-1.5 overflow-hidden">
-          {uniqueUsers.slice(0, 7).map((user) => {
+          {uniqueUsers.length === 0 ? (
+            <>
+              <SkeletonAvatar size="sm" />
+              <SkeletonAvatar size="sm" />
+            </>
+          ) : (
+            uniqueUsers.slice(0, 7).map((user) => {
             const isFollowing = followingId === user.userId
             return (
               <button
@@ -63,7 +76,8 @@ export default function UserPresence({ users, onFollowUser }: Props) {
                 )}
               </button>
             )
-          })}
+          })
+          )}
           {uniqueUsers.length > 7 && (
             <div className="w-7 h-7 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center text-[10px] font-semibold ring-2 ring-white">
               +{uniqueUsers.length - 7}

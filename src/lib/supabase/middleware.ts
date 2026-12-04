@@ -45,13 +45,37 @@ export async function updateSession(request: NextRequest) {
     // Refresh session if it exists
     const { data: { user } } = await supabase.auth.getUser()
 
-    // Allow public access to landing page (/), share links (/share), auth callback, and auth pages (/login, /register)
+    // Allow public access to landing page (/), marketing/docs/legal/dev pages, share links, and auth pages
+    const publicPrefixes = [
+      '/about',
+      '/features',
+      '/pricing',
+      '/docs',
+      '/help',
+      '/contact',
+      '/changelog',
+      '/status',
+      '/privacy',
+      '/terms',
+      '/security',
+      '/cookies',
+      '/ai',
+      '/integrations',
+      '/api',
+      '/roadmap',
+      '/developers',
+      '/api-reference',
+      '/github',
+      '/community',
+      '/share',
+      '/join',
+      '/auth/callback',
+    ]
+
     const isPublicPage =
       url.pathname === '/' ||
-      url.pathname.startsWith('/share') ||
-      url.pathname.startsWith('/join') ||
-      url.pathname.startsWith('/auth/callback') ||
-      isAuthPage
+      isAuthPage ||
+      publicPrefixes.some((prefix) => url.pathname === prefix || url.pathname.startsWith(`${prefix}/`))
 
     if (!user && !isPublicPage) {
       url.pathname = '/login'

@@ -5,6 +5,7 @@ import React, { useRef, useEffect, useState } from 'react'
 import { Bot, X, Send, Sparkles, AlertCircle, RefreshCw } from 'lucide-react'
 import { useEditorStore } from '@/stores/editor.store'
 import AiStreamingText from './AiStreamingText'
+import { SkeletonText } from '@/components/ui/Skeleton'
 
 interface Message {
   id: string
@@ -216,12 +217,16 @@ export default function AiCopilot({ documentId, onInsertText }: Props) {
         )}
 
         {isLoading && messages[messages.length - 1]?.role === 'user' && (
-          <div className="flex justify-start">
-            <div className="bg-gray-100 rounded-2xl px-4 py-2.5 text-xs text-gray-500 rounded-bl-xs flex items-center gap-2">
-              <span className="w-1.5 h-1.5 bg-violet-600 rounded-full animate-bounce" />
-              <span className="w-1.5 h-1.5 bg-violet-600 rounded-full animate-bounce [animation-delay:0.2s]" />
-              <span className="w-1.5 h-1.5 bg-violet-600 rounded-full animate-bounce [animation-delay:0.4s]" />
-              <span>Searching document & thinking...</span>
+          <div className="flex justify-start" role="status" aria-live="polite">
+            <div className="w-[82%] bg-gray-100 dark:bg-gray-800 rounded-2xl px-4 py-3 text-xs text-gray-500 dark:text-gray-400 rounded-bl-xs space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 bg-violet-600 rounded-full animate-bounce" />
+                <span className="w-1.5 h-1.5 bg-violet-600 rounded-full animate-bounce [animation-delay:0.2s]" />
+                <span className="w-1.5 h-1.5 bg-violet-600 rounded-full animate-bounce [animation-delay:0.4s]" />
+                <span>AI is thinking...</span>
+              </div>
+              <SkeletonText className="w-full h-2.5" />
+              <SkeletonText className="w-4/5 h-2.5" />
             </div>
           </div>
         )}

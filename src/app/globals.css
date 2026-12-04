@@ -195,3 +195,48 @@ ul[data-type="taskList"] li[data-checked="true"] > div {
     border: none !important;
   }
 }
+
+/* Global Skeleton Shimmer Animation */
+@keyframes devcollab-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.devcollab-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.devcollab-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 100%
+  );
+  animation: devcollab-shimmer 1.6s infinite ease-in-out;
+}
+
+.dark .devcollab-shimmer::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 50%,
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .devcollab-shimmer::after {
+    animation: none !important;
+    display: none;
+  }
+}

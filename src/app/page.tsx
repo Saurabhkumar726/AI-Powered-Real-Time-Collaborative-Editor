@@ -1,96 +1,40 @@
 // src/app/page.tsx
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import Link from 'next/link'
 import {
   Sparkles,
   Bot,
-  Zap,
   Users,
   ShieldCheck,
-  Code2,
-  FileText,
   ArrowRight,
-  CheckCircle2,
-  Lock,
-  GitCommit,
-  Globe,
   Terminal,
   Calculator,
   Languages,
-  Moon,
-  Sun,
-  ChevronRight,
-  Layers,
 } from 'lucide-react'
-import { useThemeStore } from '@/stores/theme.store'
+import SiteHeader from '@/components/marketing/SiteHeader'
+import SiteFooter from '@/components/marketing/SiteFooter'
+import HowItWorks from '@/components/landing/HowItWorks'
+import AIEngineShowcase from '@/components/landing/AIEngineShowcase'
+import CollaborationShowcase from '@/components/landing/CollaborationShowcase'
+import DeveloperWorkflow from '@/components/landing/DeveloperWorkflow'
+import UseCases from '@/components/landing/UseCases'
+import SecurityGovernance from '@/components/landing/SecurityGovernance'
+import Integrations from '@/components/landing/Integrations'
+import ProductCapabilities from '@/components/landing/ProductCapabilities'
+import ProductShowcase from '@/components/landing/ProductShowcase'
+import PricingPreview from '@/components/landing/PricingPreview'
+import FAQ from '@/components/landing/FAQ'
+import FinalCTA from '@/components/landing/FinalCTA'
+import LandingInitialLoader from '@/components/skeletons/LandingInitialLoader'
 
 export default function LandingPage() {
-  const { isDark, toggleTheme } = useThemeStore()
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
   return (
-    <div className="min-h-screen bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 flex flex-col transition-colors duration-200">
+    <LandingInitialLoader>
+      <div className="min-h-screen bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 flex flex-col transition-colors duration-200">
       {/* 1. Header Navigation */}
-      <header className="sticky top-0 z-50 w-full border-b border-gray-100 dark:border-gray-800 bg-white/80 dark:bg-gray-950/80 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          {/* Brand Logo */}
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-xl bg-violet-600 flex items-center justify-center shadow-md shadow-violet-500/20 group-hover:scale-105 transition-transform">
-              <FileText className="w-5 h-5 text-white" />
-            </div>
-            <span className="font-extrabold text-xl tracking-tight bg-gradient-to-r from-violet-600 to-indigo-600 dark:from-violet-400 dark:to-indigo-300 bg-clip-text text-transparent">
-              DevCollab
-            </span>
-          </Link>
-
-          {/* Links */}
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600 dark:text-gray-300">
-            <a href="#features" className="hover:text-violet-600 dark:hover:text-violet-400 transition">
-              Features
-            </a>
-            <a href="#collaborative" className="hover:text-violet-600 dark:hover:text-violet-400 transition">
-              Real-Time CRDT
-            </a>
-            <a href="#security" className="hover:text-violet-600 dark:hover:text-violet-400 transition">
-              Security
-            </a>
-          </nav>
-
-          {/* Right Action Buttons */}
-          <div className="flex items-center gap-3">
-            {mounted && (
-              <button
-                onClick={toggleTheme}
-                className="p-2 rounded-xl text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
-                title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              >
-                {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-gray-600" />}
-              </button>
-            )}
-
-            <Link
-              href="/login"
-              className="px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white transition"
-            >
-              Sign In
-            </Link>
-
-            <Link
-              href="/register"
-              className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-xl shadow-md shadow-violet-500/20 hover:shadow-violet-500/30 transition transform hover:-translate-y-0.5"
-            >
-              <span>Get Started</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       {/* 2. Hero Section */}
       <section className="relative overflow-hidden pt-20 pb-28 md:pt-28 md:pb-36">
@@ -263,30 +207,23 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 4. Footer */}
-      <footer className="mt-auto border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 bg-violet-600 rounded-lg flex items-center justify-center">
-              <FileText className="w-4 h-4 text-white" />
-            </div>
-            <span className="font-bold text-gray-900 dark:text-gray-100">DevCollab</span>
-            <span className="text-xs text-gray-400">© 2026 DevCollab, Inc. All rights reserved.</span>
-          </div>
+      {/* New Expanded SaaS Landing Sections */}
+      <HowItWorks />
+      <AIEngineShowcase />
+      <CollaborationShowcase />
+      <DeveloperWorkflow />
+      <UseCases />
+      <SecurityGovernance />
+      <Integrations />
+      <ProductCapabilities />
+      <ProductShowcase />
+      <PricingPreview />
+      <FAQ />
+      <FinalCTA />
 
-          <div className="flex items-center gap-6 text-xs text-gray-500 dark:text-gray-400">
-            <Link href="/login" className="hover:text-violet-600 transition">
-              Sign In
-            </Link>
-            <Link href="/register" className="hover:text-violet-600 transition">
-              Register
-            </Link>
-            <Link href="/dashboard" className="hover:text-violet-600 transition">
-              Workspaces
-            </Link>
-          </div>
-        </div>
-      </footer>
-    </div>
+      {/* 4. Footer */}
+      <SiteFooter />
+      </div>
+    </LandingInitialLoader>
   )
 }
